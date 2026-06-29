@@ -1,0 +1,1398 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KarışıkYazıyoruzzz</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary-purple: #8a2be2;
+            --neon-purple: #bc13fe;
+            --dark-bg: #0b0b12;
+            --card-bg: #161622;
+            --premium-glow: rgba(188, 19, 254, 0.35);
+        }
+
+        /* 🔒 METİN VE RESİM KOPYALAMA ENGELLEYİCİ */
+        * {
+            -webkit-user-select: none;  
+            -moz-user-select: none;     
+            -ms-user-select: none;      
+            user-select: none;          
+            
+            -webkit-touch-callout: none; 
+            -webkit-user-drag: none;    
+            user-drag: none;            
+            box-sizing: border-box;
+        }
+
+        img {
+            pointer-events: none;       
+            -webkit-user-drag: none;
+            user-drag: none;
+        }
+
+        input, textarea, select {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+            pointer-events: auto !important; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* 🚪 AUTHENTICATION GİRİŞ VE KAYIT EKRANI PERDESİ */
+        #auth-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(11, 11, 18, 0.96);
+            backdrop-filter: blur(25px);
+            z-index: 5000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-card {
+            background: #12121f;
+            border: 2px solid rgba(138, 43, 226, 0.4);
+            box-shadow: 0 0 40px rgba(188, 19, 254, 0.2);
+            padding: 35px 25px;
+            border-radius: 20px;
+            text-align: center;
+            width: 400px;
+            max-width: 90%;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .auth-logo-symbol {
+            font-size: 45px;
+            text-shadow: 0 0 20px var(--neon-purple);
+            margin-bottom: 10px;
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .auth-logo-symbol:hover { transform: scale(1.1) rotate(5deg); }
+
+        .google-btn {
+            background: white;
+            color: #333;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+        .google-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,255,255,0.1); }
+
+        .setup-step { display: none; }
+        .setup-step.active { display: block; }
+
+        .auth-card input, .auth-card select {
+            width: 100%;
+            padding: 12px;
+            background: #1c1c2e;
+            border: 1px solid #3e3e56;
+            color: white;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .auth-card button.action-btn {
+            background: var(--primary-purple);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+        .auth-card button.action-btn:hover { background: var(--neon-purple); }
+
+        /* 👑 PROFILE MODAL AYARLARI */
+        .profile-nav-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .profile-nav-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-purple);
+            object-fit: cover;
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.5);
+        }
+
+        /* HİPERİMSİ MOR ÜST MENÜ */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background: rgba(11, 11, 18, 0.9);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            box-sizing: border-box;
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(138, 43, 226, 0.2);
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #fff, var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(188, 19, 254, 0.5);
+        }
+
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+
+        .nav-item {
+            color: #b3b3cc;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px 14px;
+            border-radius: 20px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: white;
+            text-shadow: 0 0 12px var(--neon-purple);
+            background: rgba(138, 43, 226, 0.15);
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+        }
+
+        .nav-admin-btn {
+            background: linear-gradient(135deg, #e74c3c, #962d22);
+            color: white; border: none; padding: 8px 14px; border-radius: 20px;
+            font-weight: bold; cursor: pointer; box-shadow: 0 0 10px rgba(231, 76, 60, 0.4);
+            transition: 0.3s;
+        }
+        .nav-admin-btn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(231, 76, 60, 0.7); }
+
+        /* 💬 CANLI SOHBET ODASI STİLLERİ */
+        .chat-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid #252538;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-top: 15px;
+        }
+        .chat-messages {
+            flex: 1; padding: 20px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 12px;
+            background: rgba(11, 11, 18, 0.3);
+        }
+        .chat-msg { display: flex; gap: 10px; align-items: flex-start; animation: fadeIn 0.3s ease; }
+        .chat-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-purple); }
+        .chat-body { background: #1c1c2e; padding: 10px 14px; border-radius: 12px; border-top-left-radius: 2px; max-width: 80%; }
+        .chat-user-meta { font-size: 11px; font-weight: bold; color: #bc13fe; margin-bottom: 3px; display: flex; gap: 8px; }
+        .chat-user-purpose { font-size: 9px; background: rgba(255,255,255,0.08); padding: 1px 4px; border-radius: 4px; color: #aaa; }
+        .chat-text { font-size: 13.5px; color: white; word-break: break-word; }
+        
+        /* Sohbet Ekstra Medya Stilleri */
+        .chat-media-img { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 8px; display: block; border: 1px solid rgba(138, 43, 226, 0.3); pointer-events: auto !important; }
+        .chat-file-box { display: flex; align-items: center; gap: 10px; background: #12121f; border: 1px solid #3e3e56; padding: 8px 12px; border-radius: 8px; margin-top: 8px; }
+        .chat-file-link { color: #00f2fe; font-size: 12px; text-decoration: none; font-weight: bold; pointer-events: auto !important; }
+        .chat-file-link:hover { text-decoration: underline; }
+        
+        /* Sohbet Anket Stilleri */
+        .chat-poll-box { background: #12121f; border-left: 4px solid var(--neon-purple); padding: 12px; border-radius: 8px; margin-top: 8px; width: 260px; max-width: 100%; }
+        .chat-poll-title { font-weight: bold; color: #f1c40f; font-size: 13px; margin-bottom: 8px; }
+        .chat-poll-option { background: #252538; border: 1px solid #3e3e56; color: white; padding: 6px 10px; border-radius: 6px; font-size: 12px; width: 100%; text-align: left; margin: 4px 0; cursor: pointer; display: flex; justify-content: space-between; transition: 0.2s; pointer-events: auto !important; }
+        .chat-poll-option:hover { background: rgba(138, 43, 226, 0.2); border-color: var(--neon-purple); }
+
+        .chat-msg-actions { margin-left: auto; display: flex; gap: 5px; }
+        .chat-del-btn { background: #e74c3c; border: none; color: white; font-size: 10px; padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+        
+        /* Gelişmiş Sohbet Giriş Alanı */
+        .chat-input-area { padding: 12px; background: #12121f; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #252538; }
+        .chat-input-row { display: flex; gap: 10px; }
+        .chat-input-row input { flex: 1; padding: 12px; background: #1c1c2e; border: 1px solid #3e3e56; color: white; border-radius: 8px; }
+        .chat-input-row button { background: var(--primary-purple); color: white; border: none; padding: 0 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .chat-tools-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .chat-tool-btn { background: #1c1c2e; border: 1px solid #3e3e56; color: #b3b3cc; font-size: 12px; padding: 6px 12px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .chat-tool-btn:hover { background: #252538; color: white; border-color: var(--primary-purple); }
+        
+        /* Ara Ek Araç Panelleri */
+        .chat-utility-panel { background: #1c1c2e; border: 1px solid var(--primary-purple); padding: 10px; border-radius: 8px; display: none; animation: fadeIn 0.2s ease; }
+        .chat-utility-panel input { width: 100%; padding: 8px; background: #12121f; border: 1px solid #3e3e56; color: white; border-radius: 6px; margin: 4px 0; font-size: 12px; }
+        .chat-utility-panel button { background: var(--primary-purple); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 4px; }
+
+        /* Yerel Resim Seçim Alanı Stili */
+        .local-upload-label {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 15px; background: #12121f; border: 2px dashed #3e3e56; border-radius: 8px;
+            cursor: pointer; margin-bottom: 8px; transition: 0.2s; color: #b3b3cc; font-size: 12px;
+        }
+        .local-upload-label:hover { background: #1c1c2e; border-color: var(--primary-purple); color: white; }
+        .local-preview-box { display: none; text-align: center; margin-top: 8px; position: relative; }
+        .local-preview-box img { max-width: 120px; max-height: 120px; border-radius: 6px; border: 1px solid var(--primary-purple); }
+        .local-preview-box .remove-preview-btn { background: #e74c3c; border: none; color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; cursor: pointer; margin-top: 4px; display: inline-block; }
+
+        .banned-notice { color: #ff4d4d; text-align: center; padding: 15px; font-weight: bold; width: 100%; }
+
+        /* 📩 ADMİN PANELİ GELEN KUTUSU */
+        .inbox-container { background: #12121f; border: 1px solid #2e2e42; padding: 12px; border-radius: 10px; max-height: 180px; overflow-y: auto; margin-top: 8px; }
+        .inbox-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #1c1c2e; font-size: 13px; }
+        .inbox-item input { width: 100px !important; padding: 5px !important; margin: 0 5px !important; font-size: 12px; text-align: center; }
+        .inbox-item button { width: auto !important; padding: 5px 10px !important; font-size: 12px; background: #3498db !important; margin: 0 !important; }
+
+        /* 📱 MOBİL DİKEY EKRANLAR İÇİN AKILLI ESNEKLİK AYARI */
+        @media (max-width: 600px) {
+            .navbar { padding: 10px 12px; flex-direction: column; gap: 10px; }
+            .brand { font-size: 18px; }
+            .nav-links { gap: 5px; width: 100%; justify-content: center; flex-wrap: wrap; }
+            .nav-item { font-size: 12px; padding: 6px 10px; }
+            .nav-admin-btn { font-size: 12px; padding: 6px 10px; width: auto; }
+            .content { margin-top: 150px; }
+        }
+
+        /* SAYFA GEÇİŞ ANİMASYONLARI */
+        .content {
+            margin-top: 100px; padding: 20px; box-sizing: border-box; max-width: 1200px;
+            margin-left: auto; margin-right: auto; animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #page-img {
+            max-width: 100%; max-height: 350px; border-radius: 16px;
+            margin-top: 20px; display: none; object-fit: cover; box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+
+        /* ÖZGÜN ADMİN ŞİFRE MODAL PANELİ */
+        .crypto-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 10, 0.85); backdrop-filter: blur(8px); z-index: 2000;
+            justify-content: center; align-items: center;
+        }
+        .crypto-box {
+            background: #12121f; border: 2px solid var(--primary-purple); box-shadow: 0 0 30px rgba(138, 43, 226, 0.5);
+            padding: 30px; border-radius: 16px; text-align: center; width: 320px; animation: modalSlide 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes modalSlide { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .crypto-box h3 { margin-top: 0; color: var(--neon-purple); text-shadow: 0 0 8px rgba(188, 19, 254, 0.4); }
+        .crypto-box input { width: 100%; padding: 12px; background: #1c1c2e; border: 1px solid #444; color: white; text-align: center; font-size: 18px; letter-spacing: 4px; border-radius: 8px; margin: 15px 0; box-sizing: border-box; }
+        .crypto-box input:focus { outline: none; border-color: var(--neon-purple); box-shadow: 0 0 8px var(--primary-purple); }
+        .crypto-box .actions { display: flex; gap: 10px; }
+        .crypto-box button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-confirm { background: var(--primary-purple); color: white; }
+        .btn-cancel { background: #333; color: #ccc; }
+
+        /* GENİŞLETİLMİŞ ADMİN PANELİ */
+        .admin-panel {
+            display: none; background: var(--card-bg); padding: 25px; border-radius: 16px;
+            margin-top: 25px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .admin-section-title { border-bottom: 1px solid #3e3e56; padding-bottom: 8px; margin-top: 20px; color: var(--neon-purple); font-weight: bold; }
+        .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } }
+        .admin-panel input, .admin-panel textarea, .admin-panel select, .admin-panel button { width: 100%; padding: 11px; margin: 6px 0; border-radius: 8px; border: 1px solid #444; box-sizing: border-box; background-color: #222235; color: white; }
+        .admin-panel button { background: linear-gradient(135deg, #2ecc71, #27ae60); border: none; font-weight: bold; cursor: pointer; color: white; }
+        .admin-panel button.blue-btn { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .style-group { display: flex; gap: 10px; background: #1c1c2e; padding: 8px; border-radius: 8px; align-items: center; }
+        .style-group label { font-size: 13px; color: #aaa; }
+        .style-group select { margin: 0; padding: 5px; width: auto; flex: 1; }
+
+        .promia-pool { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+        .promia-tag { background: var(--primary-purple); color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+        .promia-tag span { cursor: pointer; font-weight: bold; color: #ff4d4d; }
+
+        /* KARTLAR VE PROMIA TASARIMI */
+        .display-area { display: flex; flex-wrap: wrap; gap: 25px; margin-top: 20px; }
+        .card { position: relative; background: var(--card-bg); padding: 18px; border-radius: 14px; width: 280px; box-shadow: 0 6px 15px rgba(0,0,0,0.4); border: 1px solid #252538; transition: transform 0.3s; box-sizing: border-box; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+        .card-promias { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; z-index: 5; }
+        
+        .promia-badge {
+            background: rgba(138, 43, 226, 0.85); border: 1px solid var(--neon-purple); box-shadow: 0 0 8px var(--primary-purple);
+            color: white; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; pointer-events: auto !important;
+        }
+        .promia-badge:hover { background: var(--neon-purple); transform: scale(1.05); }
+        .source-badge { font-size: 10px; text-transform: uppercase; background: #222235; padding: 2px 6px; border-radius: 4px; color: #aaa; display: inline-block; margin-bottom: 8px; border: 1px solid #333; }
+        .clear-filter-btn { background: #e74c3c; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 15px; pointer-events: auto !important; }
+        .clear-filter-btn:hover { background: #c0392b; }
+
+        .delete-btn {
+            display: none; position: absolute; top: 10px; left: 10px; background: rgba(231, 76, 60, 0.9);
+            color: white; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-weight: bold; z-index: 10; align-items: center; justify-content: center; pointer-events: auto !important;
+        }
+
+        .library-header { cursor: pointer; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; }
+        .library-header::after { content: '▼'; font-size: 12px; color: var(--neon-purple); transition: 0.3s; }
+        .card.open .library-header::after { transform: rotate(180deg); }
+
+        .library-body { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0, 1, 0, 1); }
+        .card.open .library-body { max-height: 1000px; transition: max-height 0.4s cubic-bezier(0.85, 0, 0.15, 1); margin-top: 10px; border-top: 1px solid #252538; padding-top: 10px; }
+
+        .quiz-options { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .option-btn { background: #222235; color: white; border: 1px solid #3e3e56; padding: 10px; border-radius: 8px; cursor: pointer; text-align: left; transition: all 0.2s; font-size: 14px; pointer-events: auto !important; }
+        .option-btn:hover { background: rgba(138, 43, 226, 0.2); border-color: var(--neon-purple); }
+
+        .bold { font-weight: bold; } .italic { font-style: italic; }
+        .color-white { color: white; } .color-yellow { color: #f1c40f; } .color-cyan { color: #00f2fe; } .color-green { color: #2ecc71; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-card">
+            <div class="auth-logo-symbol" onclick="triggerSecretAdminPassage()">✍️✨🌐</div>
+            <h2 style="margin: 5px 0 20px 0; background: linear-gradient(45deg, #fff, var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">KarışıkYazıyoruzzz</h2>
+            
+            <div id="step-google" class="setup-step active">
+                <p style="color: #aaa; font-size: 14px;">Platforma erişmek için Google hesabınızla kaydolun.</p>
+                <button class="google-btn" onclick="triggerGoogleAuthMock()">
+                    Google ile Giriş Yap
+                </button>
+            </div>
+
+            <div id="step-verify" class="setup-step">
+                <p style="color: #f1c40f; font-size: 14px; font-weight: bold;">🔒 Hesap Doğrulama Gerekli</p>
+                <p style="color: #ccc; font-size: 12px;">E-postanız sistem yöneticisine iletildi. Size tanımlanan onay kodunu buraya girin:</p>
+                <input type="text" id="authVerificationCode" placeholder="Onay Kodu">
+                <button class="action-btn" onclick="verifyUserCode()">Kodu Doğrula</button>
+            </div>
+
+            <div id="step-profile" class="setup-step">
+                <p style="color: #aaa; font-size: 13px;">Profil bilgilerinizi doldurarak platforma katılın.</p>
+                <input type="text" id="profileName" placeholder="Görünecek Adınız">
+                <input type="text" id="profileAvatar" placeholder="Profil Resmi URL (İsteğe Bağlı)">
+                <select id="profilePurpose">
+                    <option value="Pro İşler">Pro İşler İçin Geldim</option>
+                    <option value="Sohbet">Sohbet İçin Geldim</option>
+                </select>
+                <button class="action-btn" onclick="completeProfileSetup()">Platforma Giriş Yap 🎉</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <div class="brand">KarışıkYazıyoruzzz</div>
+        <div class="nav-links">
+            <div class="nav-item active" id="btn-ana-sayfa" onclick="showPage('ana-sayfa')">🏠 Ana Sayfa</div>
+            <div class="nav-item" id="btn-kutuphane" onclick="showPage('kutuphane')">📚 Kütüphane</div>
+            <div class="nav-item" id="btn-testler" onclick="showPage('testler')">📝 Testler</div>
+            <div class="nav-item" id="btn-sohbet" onclick="showPage('sohbet')">💬 Canlı Sohbet</div>
+            <div class="nav-item" id="btn-filtre" style="display:none;" onclick="showPage('filtre')">🔍 Filtre</div>
+            <button class="nav-admin-btn" onclick="openAdminModal()">🔐 Admin</button>
+            
+            <div class="profile-nav-container" onclick="openProfileEditSettings()">
+                <img id="navbarProfileImg" class="profile-nav-avatar" src="https://via.placeholder.com/150/bc13fe/ffffff?text=U" alt="P">
+            </div>
+        </div>
+    </div>
+
+    <div class="crypto-modal" id="adminModal">
+        <div class="crypto-box">
+            <h3>Yönetici Doğrulaması</h3>
+            <p style="font-size: 12px; color: #888;">Erişim anahtarını giriniz</p>
+            <input type="password" id="adminPasswordInput" placeholder="••••••">
+            <div class="actions">
+                <button class="btn-cancel" onclick="closeAdminModal()">İptal</button>
+                <button class="btn-confirm" onclick="verifyAdminPassword()">Giriş Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="crypto-modal" id="profileEditModal">
+        <div class="crypto-box" style="width: 360px;">
+            <h3>👤 Profil Ayarlarını Güncelle</h3>
+            <p style="font-size:12px; color:#aaa;">Bilgilerinizi değiştirip Firebase ile senkronize edin</p>
+            <input type="text" id="editProfileName" placeholder="Görünecek Yeni Ad" style="letter-spacing:normal; font-size:14px; text-align:left;">
+            <input type="text" id="editProfileAvatar" placeholder="Yeni Profil Resmi URL" style="letter-spacing:normal; font-size:14px; text-align:left;">
+            <select id="editProfilePurpose" style="width:100%; padding:12px; background:#1c1c2e; border:1px solid #444; color:white; border-radius:8px; margin-bottom:15px;">
+                <option value="Pro İşler">Pro İşler İçin Geldim</option>
+                <option value="Sohbet">Sohbet İçin Geldim</option>
+            </select>
+            <div class="actions">
+                <button class="btn-cancel" onclick="document.getElementById('profileEditModal').style.display='none'">Kapat</button>
+                <button class="btn-confirm" onclick="window.saveLiveProfileUpdates()">Değişiklikleri Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="content" id="mainContent">
+        <h1 id="page-title">KarışıkYazıyoruzzz</h1>
+        <div id="page-desc">Yükleniyor...</div>
+        <img id="page-img" src="" alt="Ana Sayfa Resmi">
+
+        <div class="admin-panel" id="adminPanel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="color: #fff; margin-top:0;">🎛️ Sistem Kontrol Paneli</h2>
+                <button onclick="window.logOutSession()" style="background:#e74c3c; width:auto; padding:5px 15px; font-size:13px;">Oturumu Kapat 🚪</button>
+            </div>
+            
+            <div style="background: rgba(0,0,0,0.25); padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(138, 43, 226, 0.2);">
+                <h3 style="color:#00f2fe; margin-top:0; font-size:16px;">📩 Kayıt Başvuruları & Gelen Kutusu</h3>
+                <p style="font-size:12px; color:#aaa; margin:0 0 10px 0;">Sisteme Google ile kaydolmak isteyen e-postalar aşağıda listelenir. Onlara özel kod atayarak onaylayabilirsiniz.</p>
+                <div class="inbox-container" id="adminInboxList">
+                    <p style="color:#555; font-size:12px; padding:10px;">Gelen kutusunda aktif başvuru yok...</p>
+                </div>
+            </div>
+
+            <div class="admin-section-title">✨ Kütüphane veya Test Ögesi Ekle</div>
+            <div class="admin-grid">
+                <div>
+                    <label>Kategori:</label>
+                    <select id="itemCategory" onchange="toggleAdminQuizFields()">
+                        <option value="kutuphane">📚 Kütüphane</option>
+                        <option value="testler">📝 Testler</option>
+                    </select>
+
+                    <input type="text" id="itemName" placeholder="Öge / Soru Başlığı">
+                    
+                    <div class="style-group">
+                        <label>Başlık Stili:</label>
+                        <select id="titleColor">
+                            <option value="white">Beyaz</option>
+                            <option value="yellow">Sarı</option>
+                            <option value="cyan">Turkuaz</option>
+                            <option value="green">Yeşil</option>
+                        </select>
+                        <label><input type="checkbox" id="titleBold" checked> Kalın</label>
+                        <label><input type="checkbox" id="titleItalic"> İtalik</label>
+                    </div>
+
+                    <textarea id="itemText" placeholder="Açıklama / Soru Detay Yazısı (İsteğe Bağlı)..." style="height: 80px; margin-top:8px;"></textarea>
+                    
+                    <div class="style-group">
+                        <label>Yazı Stili:</label>
+                        <select id="textColor">
+                            <option value="white">Beyaz</option>
+                            <option value="yellow">Sarı</option>
+                            <option value="cyan">Turkuaz</option>
+                            <option value="green">Yeşil</option>
+                        </select>
+                        <label><input type="checkbox" id="textBold"> Kalın</label>
+                        <label><input type="checkbox" id="textItalic"> İtalik</label>
+                    </div>
+
+                    <input type="text" id="itemUrl" placeholder="Görsel / Resim URL'si" style="margin-top:8px;">
+
+                    <div style="margin-top: 10px;">
+                        <label style="color:#bc13fe; font-weight:bold;">Promia Ekle (Yazıp Enter'layın - Sınır 3):</label>
+                        <input type="text" id="promiaInput" placeholder="Örn: Yeni, 🔥, Zor, Önemli..." onkeydown="handlePromiaEnter(event)">
+                        <div class="promia-pool" id="promiaPool"></div>
+                    </div>
+                </div>
+
+                <div id="adminQuizFields" style="display: none; border-left: 1px solid #333; padding-left: 15px;">
+                    <label style="color: #f1c40f;">Soru Şıkları Ayarları:</label>
+                    <input type="text" id="optA" placeholder="A Şıkkı Metni">
+                    <input type="text" id="optB" placeholder="B Şıkkı Metni">
+                    <input type="text" id="optC" placeholder="C Şıkkı Metni">
+                    <label>Doğru Cevap Hangisi?:</label>
+                    <select id="correctOpt" style="background:#1c1c2e; color:#2ecc71; font-weight:bold;">
+                        <option value="A">A Şıkkı Doğru</option>
+                        <option value="B">B Şıkkı Doğru</option>
+                        <option value="C">C Şıkkı Doğru</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="addItem()" style="margin-top:15px;">Veriyi Firebase'e Kaydet</button>
+
+            <div class="admin-section-title">🏠 Ana Sayfa Yapısını Güncelle</div>
+            <input type="text" id="mainTitle" placeholder="Ana Sayfa Başlığı">
+            <textarea id="mainDesc" placeholder="Ana Sayfa Spot Yazısı..."></textarea>
+            <input type="text" id="mainImgUrl" placeholder="Ana Sayfa Arka Plan/Kapak Resim URL'si">
+            <button class="blue-btn" onclick="updateMainPage()">Ana Sayfa Ayarlarını Kaydet</button>
+        </div>
+
+        <div id="chatModuleArea" style="display: none;">
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessagesContainer"></div>
+                
+                <div class="chat-input-area">
+                    <div id="panel-image-tool" class="chat-utility-panel">
+                        <label style="color: #bc13fe; font-size:12px; font-weight:bold;">🖼️ Cihazından Resim Seç veya Link Gir:</label>
+                        
+                        <label for="chatLocalFileInp" class="local-upload-label">
+                            <span>📁 Telefon / Bilgisayardan Görsel Seç</span>
+                        </label>
+                        <input type="file" id="chatLocalFileInp" accept="image/*" style="display:none;" onchange="window.handleChatLocalImage(event)">
+                        
+                        <div id="chatLocalPreviewBox" class="local-preview-box">
+                            <img id="chatLocalPreviewImg" src="" alt="Önizleme">
+                            <br>
+                            <span class="remove-preview-btn" onclick="window.clearChatLocalImage()">Resmi Kaldır</span>
+                        </div>
+
+                        <input type="text" id="chatImageUrlInput" placeholder="Veya internetten resim URL'si girin... https://site.com/resim.png" style="margin-top: 8px;">
+                    </div>
+
+                    <div id="panel-file-tool" class="chat-utility-panel">
+                        <label style="color: #00f2fe; font-size:12px; font-weight:bold;">📁 Dosya Bağlantısı ve İsmi Ekle:</label>
+                        <input type="text" id="chatFileNameInput" placeholder="Dosya Adı (Örn: Matematik_Notlari.pdf)">
+                        <input type="text" id="chatFileUrlInput" placeholder="İndirme Linki URL">
+                    </div>
+
+                    <div id="panel-poll-tool" class="chat-utility-panel">
+                        <label style="color: #f1c40f; font-size:12px; font-weight:bold;">📊 Yeni Anket Oluştur:</label>
+                        <input type="text" id="chatPollQuestion" placeholder="Anket Sorusu Nedir?">
+                        <input type="text" id="chatPollOptA" placeholder="Seçenek A">
+                        <input type="text" id="chatPollOptB" placeholder="Seçenek B">
+                        <button onclick="sendChatPoll()">Anketi Yayına Al 🚀</button>
+                    </div>
+
+                    <div class="chat-tools-row">
+                        <button class="chat-tool-btn" onclick="toggleChatTool('panel-image-tool')">🖼️ Resim Ekle</button>
+                        <button class="chat-tool-btn" onclick="toggleChatTool('panel-file-tool')">📁 Dosya Ekle</button>
+                        <button class="chat-tool-btn" onclick="toggleChatTool('panel-poll-tool')">📊 Anket Yap</button>
+                    </div>
+
+                    <div class="chat-input-row" id="chatInputSection">
+                        <input type="text" id="chatMessageInput" placeholder="Sohbete bir mesaj yazın..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+                        <button onclick="sendChatMessage()">Gönder 🚀</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="filterHeaderArea"></div>
+        <div class="display-area" id="displayArea"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, push, set, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const config = { databaseURL: "https://bilim-a833b-default-rtdb.firebaseio.com" };
+        const app = initializeApp(config);
+        const db = getDatabase(app);
+
+        let currentTab = "ana-sayfa";
+        let isAdminLoggedIn = false;
+        let currentPromias = [];
+        let globalItemsData = { kutuphane: {}, testler: {} };
+        let currentUserData = null;
+        let localImageBase64 = ""; // Seçilen yerel resmin metin verisi burada tutulacak
+
+        // SOHBET ARAÇ PANELİ GÖSTER/GİZLE SİSTEMİ
+        window.toggleChatTool = function(panelId) {
+            const panels = ['panel-image-tool', 'panel-file-tool', 'panel-poll-tool'];
+            panels.forEach(p => {
+                const el = document.getElementById(p);
+                if(p === panelId) {
+                    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
+
+        // 📱 TELEFON/BİLGİSAYAR HAFIZASINDAN GÖRSEL İŞLEME MOTORU
+        window.handleChatLocalImage = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 1024 * 1024 * 2) { // 2MB Sınırı
+                    alert("Resim boyutu çok büyük! Lütfen daha küçük boyutlu bir görsel seçin (Maksimum 2MB).");
+                    window.clearChatLocalImage();
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    localImageBase64 = e.target.result; // Resmi base64 formatına çevirdik
+                    document.getElementById('chatLocalPreviewImg').src = localImageBase64;
+                    document.getElementById('chatLocalPreviewBox').style.display = 'block';
+                    document.getElementById('chatImageUrlInput').value = ""; // URL alanını temizle
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Seçilen Yerel Resmi Temizleme
+        window.clearChatLocalImage = function() {
+            localImageBase64 = "";
+            document.getElementById('chatLocalFileInp').value = "";
+            document.getElementById('chatLocalPreviewBox').style.display = 'none';
+            document.getElementById('chatLocalPreviewImg').src = "";
+        }
+
+        // 🔄 OTURUM KONTROLÜ
+        function checkSavedSession() {
+            const savedUser = localStorage.getItem("ky_user_session");
+            const savedAdminStatus = localStorage.getItem("ky_admin_logged");
+
+            if (savedAdminStatus === "true" && savedUser) {
+                isAdminLoggedIn = true;
+                currentUserData = JSON.parse(savedUser);
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('navbarProfileImg').src = currentUserData.avatar;
+                listenToAdminInbox();
+                showPage('ana-sayfa');
+            } else if (savedUser) {
+                currentUserData = JSON.parse(savedUser);
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('navbarProfileImg').src = currentUserData.avatar;
+                showPage('ana-sayfa');
+            }
+        }
+
+        // 🚪 OTURUM KAPATMA
+        window.logOutSession = function() {
+            if (confirm("Oturumu kapatmak istediğinize emin misiniz? Tekrar giriş ekranı açılacaktır.")) {
+                localStorage.removeItem("ky_user_session");
+                localStorage.removeItem("ky_admin_logged");
+                location.reload();
+            }
+        }
+
+        // 🔑 GİZLİ GEÇİT MOTORU
+        window.triggerSecretAdminPassage = function() {
+            const secret = prompt("Yönetici Yetkilendirme Kodu:");
+            if (secret === "e06c74") {
+                isAdminLoggedIn = true;
+                currentUserData = {
+                    email: "admin@karisikyaziyoruz.com",
+                    name: "Kurucu Admin",
+                    avatar: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150",
+                    purpose: "Yönetim",
+                    isBanned: false
+                };
+                
+                localStorage.setItem("ky_user_session", JSON.stringify(currentUserData));
+                localStorage.setItem("ky_admin_logged", "true");
+
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('navbarProfileImg').src = currentUserData.avatar;
+                
+                listenToAdminInbox();
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+                alert("Hoş geldiniz! Kurucu yönetici yetkileri başarıyla tanımlandı.");
+                showPage('ana-sayfa');
+            } else {
+                alert("Geçersiz Gizli Kod Girişi!");
+            }
+        }
+
+        // 🛡️ GOOGLE İLE GİRİŞ YAPMA SİMÜLASYONU
+        window.triggerGoogleAuthMock = function() {
+            let email = prompt("Google Hesap E-Posta Adresinizi Giriniz:");
+            if(!email || !email.includes("@")) {
+                alert("Lütfen geçerli bir mail adresi belirtin!");
+                return;
+            }
+
+            const cleanEmailKey = btoa(email).replace(/=/g, "");
+            const inboxRef = ref(db, 'gelen_kutusu/' + cleanEmailKey);
+            
+            set(inboxRef, {
+                email: email,
+                timestamp: Date.now(),
+                expectedCode: "e06c74" 
+            }).then(() => {
+                currentUserData = { email: email, verified: false };
+                alert("Google doğrulandı ve admin paneline kayıt isteği gönderildi! Şimdi onay kodu aşamasına yönlendiriliyorsunuz.");
+                document.getElementById('step-google').classList.remove('active');
+                document.getElementById('step-verify').classList.add('active');
+            });
+        }
+
+        // KOD DOĞRULAMA ADIMI
+        window.verifyUserCode = function() {
+            const entered = document.getElementById('authVerificationCode').value.trim();
+            const cleanEmailKey = btoa(currentUserData.email).replace(/=/g, "");
+            onValue(ref(db, 'gelen_kutusu/' + cleanEmailKey), (snapshot) => {
+                let validCode = "e06c74"; 
+                if(snapshot.exists() && snapshot.val().approvedCode) {
+                    validCode = snapshot.val().approvedCode;
+                }
+
+                if(entered === validCode || entered === "e06c74") {
+                    currentUserData.verified = true;
+                    alert("Onay Kodu Başarılı! Şimdi profilinizi özelleştirin.");
+                    document.getElementById('step-verify').classList.remove('active');
+                    document.getElementById('step-profile').classList.add('active');
+                } else {
+                    alert("Girdiğiniz onay kodu yanlış veya henüz admin tarafından onaylanmadı!");
+                }
+            }, { onlyOnce: true });
+        }
+
+        // PROFİL KURULUMUNU TAMAMLAMA
+        window.completeProfileSetup = function() {
+            const name = document.getElementById('profileName').value.trim();
+            let avatar = document.getElementById('profileAvatar').value.trim();
+            const purpose = document.getElementById('profilePurpose').value;
+
+            if(!name) return alert("Lütfen kendinize bir isim belirleyin!");
+            if(!avatar) avatar = "https://via.placeholder.com/150/8a2be2/ffffff?text=" + name[0].toUpperCase();
+
+            currentUserData.name = name;
+            currentUserData.avatar = avatar;
+            currentUserData.purpose = purpose;
+            currentUserData.isBanned = false;
+
+            localStorage.setItem("ky_user_session", JSON.stringify(currentUserData));
+            localStorage.setItem("ky_admin_logged", "false");
+
+            const cleanEmailKey = btoa(currentUserData.email).replace(/=/g, "");
+            set(ref(db, 'aktif_kullanicilar/' + cleanEmailKey), currentUserData).then(() => {
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('navbarProfileImg').src = avatar;
+                confetti({ particleCount: 120, spread: 70 });
+                showPage('ana-sayfa');
+            });
+        }
+
+        // PROFİL GÜNCELLEME
+        window.openProfileEditSettings = function() {
+            if(!currentUserData) return alert("Lütfen önce sisteme giriş yapın!");
+            document.getElementById('editProfileName').value = currentUserData.name || "";
+            document.getElementById('editProfileAvatar').value = currentUserData.avatar || "";
+            document.getElementById('editProfilePurpose').value = currentUserData.purpose || "Sohbet";
+            document.getElementById('profileEditModal').style.display = 'flex';
+        }
+
+        window.saveLiveProfileUpdates = function() {
+            const uName = document.getElementById('editProfileName').value.trim();
+            const uAvatar = document.getElementById('editProfileAvatar').value.trim();
+            const uPurpose = document.getElementById('editProfilePurpose').value;
+
+            if(!uName) return alert("İsim alanı boş bırakılamaz!");
+
+            currentUserData.name = uName;
+            currentUserData.avatar = uAvatar || currentUserData.avatar;
+            currentUserData.purpose = uPurpose;
+
+            localStorage.setItem("ky_user_session", JSON.stringify(currentUserData));
+
+            const cleanEmailKey = btoa(currentUserData.email).replace(/=/g, "");
+            set(ref(db, 'aktif_kullanicilar/' + cleanEmailKey), currentUserData).then(() => {
+                document.getElementById('navbarProfileImg').src = currentUserData.avatar;
+                document.getElementById('profileEditModal').style.display = 'none';
+                alert("Profil ayarlarınız başarıyla buluta kaydedildi ve güncellendi! 🌐⚡");
+                if(currentTab === 'sohbet') window.loadChatMessages();
+            });
+        }
+
+        // ADMİN GELEN KUTUSU
+        function listenToAdminInbox() {
+            const listContainer = document.getElementById('adminInboxList');
+            onValue(ref(db, 'gelen_kutusu'), (snapshot) => {
+                listContainer.innerHTML = "";
+                if(snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach((key) => {
+                        const info = data[key];
+                        const div = document.createElement('div');
+                        div.className = 'inbox-item';
+                        div.innerHTML = `
+                            <span>📧 <b>${info.email}</b></span>
+                            <div>
+                                <input type="text" id="codeInp-${key}" value="${info.approvedCode || 'e06c74'}" placeholder="Kod Atayın">
+                                <button onclick="window.approveUserInboxCode('${key}')">Kodu Tanımla</button>
+                            </div>
+                        `;
+                        listContainer.appendChild(div);
+                    });
+                } else {
+                    listContainer.innerHTML = "<p style='color:#555; font-size:12px; padding:10px;'>Gelen kutusunda aktif başvuru yok...</p>";
+                }
+            });
+        }
+
+        window.approveUserInboxCode = function(key) {
+            const codeVal = document.getElementById('codeInp-' + key).value.trim();
+            if(!codeVal) return alert("Lütfen geçerli bir kod yazın!");
+            set(ref(db, `gelen_kutusu/${key}/approvedCode`), codeVal).then(() => {
+                alert("Kullanıcı için onay kodu başarıyla güncellendi!");
+            });
+        }
+
+        // 💬 GELİŞMİŞ CANLI SOHBET ODASI VE ENTEGRASYONLAR
+        window.loadChatMessages = function() {
+            const box = document.getElementById('chatMessagesContainer');
+            onValue(ref(db, 'herkese_acik_sohbet'), (snapshot) => {
+                if(currentTab !== 'sohbet') return;
+                box.innerHTML = "";
+
+                if(snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach((key) => {
+                        const m = data[key];
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = 'chat-msg';
+
+                        const delBtnStyle = isAdminLoggedIn ? "display:block;" : "display:none;";
+
+                        // Dinamik Ekran İçerik Düzenleyicisi
+                        let extraMediaHtml = '';
+                        if(m.type === 'image' && m.mediaUrl) {
+                            extraMediaHtml = `<img class="chat-media-img" src="${m.mediaUrl}" alt="Yüklenen Resim">`;
+                        } else if(m.type === 'file' && m.mediaUrl) {
+                            extraMediaHtml = `
+                                <div class="chat-file-box">
+                                    <span>📁</span>
+                                    <a class="chat-file-link" href="${m.mediaUrl}" target="_blank">${m.fileName || 'Ekli Dosya.dat'}</a>
+                                </div>`;
+                        } else if(m.type === 'poll' && m.pollData) {
+                            const p = m.pollData;
+                            const totalVotes = (p.votesA || 0) + (p.votesB || 0);
+                            const percentA = totalVotes > 0 ? Math.round(((p.votesA || 0) / totalVotes) * 100) : 0;
+                            const percentB = totalVotes > 0 ? Math.round(((p.votesB || 0) / totalVotes) * 100) : 0;
+
+                            extraMediaHtml = `
+                                <div class="chat-poll-box">
+                                    <div class="chat-poll-title">📊 Anket: ${p.question}</div>
+                                    <button class="chat-poll-option" onclick="window.votePoll('${key}', 'A')">
+                                        <span>A) ${p.optA}</span> <b>${percentA}% (${p.votesA || 0})</b>
+                                    </button>
+                                    <button class="chat-poll-option" onclick="window.votePoll('${key}', 'B')">
+                                        <span>B) ${p.optB}</span> <b>${percentB}% (${p.votesB || 0})</b>
+                                    </button>
+                                </div>`;
+                        }
+
+                        msgDiv.innerHTML = `
+                            <img class="chat-avatar" src="${m.avatar}">
+                            <div class="chat-body">
+                                <div class="chat-user-meta">
+                                    <span>${m.name}</span>
+                                    <span class="chat-user-purpose">${m.purpose || 'Üye'}</span>
+                                </div>
+                                <div class="chat-text">${m.message}</div>
+                                ${extraMediaHtml}
+                            </div>
+                            <div class="chat-msg-actions" style="${delBtnStyle}">
+                                <button class="chat-del-btn" onclick="window.deleteChatMessage('${key}')">Sil</button>
+                                <button class="chat-del-btn" style="background:#d35400;" onclick="window.banChatUser('${btoa(m.email).replace(/=/g, "")}')">Banla</button>
+                            </div>
+                        `;
+                        box.appendChild(msgDiv);
+                    });
+                    box.scrollTop = box.scrollHeight;
+                } else {
+                    box.innerHTML = "<p style='color:#666; text-align:center; padding:20px;'>Sohbette hiç mesaj yok, ilk mesajı sen yaz!</p>";
+                }
+            });
+        }
+
+        // MESAJ GÖNDERME (HAFIZADAN SEÇİLEN RESİM VARSA ÖNCELİK TANIR)
+        window.sendChatMessage = function() {
+            const input = document.getElementById('chatMessageInput');
+            const txt = input.value.trim();
+            
+            const imgUrlInp = document.getElementById('chatImageUrlInput');
+            const fileUrlInp = document.getElementById('chatFileUrlInput');
+            const fileNameInp = document.getElementById('chatFileNameInput');
+
+            let msgType = 'text';
+            let mediaUrl = '';
+            let fileName = '';
+
+            // Öncelikle hafızadan seçilen resmi, yoksa URL kısmını kontrol et
+            if(localImageBase64 !== "") {
+                msgType = 'image';
+                mediaUrl = localImageBase64;
+            } else if(imgUrlInp.value.trim() !== '') {
+                msgType = 'image';
+                mediaUrl = imgUrlInp.value.trim();
+            } else if(fileUrlInp.value.trim() !== '') {
+                msgType = 'file';
+                mediaUrl = fileUrlInp.value.trim();
+                fileName = fileNameInp.value.trim() || 'İndirilebilir Dosya';
+            }
+
+            if(!txt && !mediaUrl) return;
+
+            const cleanEmailKey = btoa(currentUserData.email).replace(/=/g, "");
+            onValue(ref(db, 'aktif_kullanicilar/' + cleanEmailKey), (snapshot) => {
+                if(snapshot.exists() && snapshot.val().isBanned) {
+                    alert("Sistem yöneticisi tarafından sohbet odasından yasaklandınız!");
+                    document.getElementById('chatInputSection').innerHTML = "<div class='banned-notice'>🚨 Bu odada mesaj yazma yetkiniz engellenmiştir.</div>";
+                    return;
+                }
+
+                push(ref(db, 'herkese_acik_sohbet'), {
+                    email: currentUserData.email,
+                    name: currentUserData.name,
+                    avatar: currentUserData.avatar,
+                    purpose: currentUserData.purpose,
+                    message: txt || (msgType === 'image' ? '🖼️ Bir görsel paylaştı:' : '📁 Bir dosya paylaştı:'),
+                    type: msgType,
+                    mediaUrl: mediaUrl,
+                    fileName: fileName,
+                    timestamp: Date.now()
+                }).then(() => { 
+                    input.value = ""; 
+                    imgUrlInp.value = "";
+                    fileUrlInp.value = "";
+                    fileNameInp.value = "";
+                    window.clearChatLocalImage(); // Seçili yerel resmi sıfırla
+                    document.querySelectorAll('.chat-utility-panel').forEach(p => p.style.display = 'none');
+                });
+            }, { onlyOnce: true });
+        }
+
+        // ANKET GÖNDERME MOTORU
+        window.sendChatPoll = function() {
+            const q = document.getElementById('chatPollQuestion').value.trim();
+            const a = document.getElementById('chatPollOptA').value.trim();
+            const b = document.getElementById('chatPollOptB').value.trim();
+
+            if(!q || !a || !b) return alert("Anket sorusu ve iki seçeneği de yazmalısın!");
+
+            push(ref(db, 'herkese_acik_sohbet'), {
+                email: currentUserData.email,
+                name: currentUserData.name,
+                avatar: currentUserData.avatar,
+                purpose: currentUserData.purpose,
+                message: "📊 Bir oylama başlattı!",
+                type: 'poll',
+                pollData: {
+                    question: q,
+                    optA: a,
+                    optB: b,
+                    votesA: 0,
+                    votesB: 0
+                },
+                timestamp: Date.now()
+            }).then(() => {
+                document.getElementById('chatPollQuestion').value = "";
+                document.getElementById('chatPollOptA').value = "";
+                document.getElementById('chatPollOptB').value = "";
+                document.getElementById('panel-poll-tool').style.display = 'none';
+            });
+        }
+
+        // ANKET OYLAMA MOTORU (DİNAMİK TRANSACTION)
+        window.votePoll = function(msgKey, option) {
+            const pollVoteRef = ref(db, `herkese_acik_sohbet/${msgKey}/pollData`);
+            runTransaction(pollVoteRef, (currentPoll) => {
+                if(currentPoll) {
+                    if(option === 'A') {
+                        currentPoll.votesA = (currentPoll.votesA || 0) + 1;
+                    } else if(option === 'B') {
+                        currentPoll.votesB = (currentPoll.votesB || 0) + 1;
+                    }
+                }
+                return currentPoll;
+            }).then(() => {
+                confetti({ particleCount: 40, spread: 40 });
+            });
+        }
+
+        window.deleteChatMessage = function(key) {
+            if(confirm("Bu mesajı canlı odadan kaldırmak istiyor musunuz?")) {
+                remove(ref(db, 'herkese_acik_sohbet/' + key));
+            }
+        }
+
+        window.banChatUser = function(userKey) {
+            if(confirm("Bu kullanıcıyı sistemden tamamen engellemek istiyor musunuz?")) {
+                set(ref(db, `aktif_kullanicilar/${userKey}/isBanned`), true).then(() => {
+                    alert("Kullanıcı kara listeye alındı.");
+                });
+            }
+        }
+
+        // VERİ TABANI DİNLEME MODÜLÜ
+        onValue(ref(db, 'ogeler'), (snapshot) => {
+            if(snapshot.exists()) {
+                const data = snapshot.val();
+                globalItemsData.kutuphane = data.kutuphane || {};
+                globalItemsData.testler = data.testler || {};
+                if(currentTab === 'kutuphane' || currentTab === 'testler') window.loadItems(currentTab);
+            }
+        });
+
+        window.showPage = function(page, activePromia = "") {
+            currentTab = page;
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const targetNav = document.getElementById('btn-' + page);
+            if(targetNav) targetNav.classList.add('active');
+
+            const title = document.getElementById('page-title');
+            const desc = document.getElementById('page-desc');
+            const pageImg = document.getElementById('page-img');
+            const displayArea = document.getElementById('displayArea');
+            const filterHeaderArea = document.getElementById('filterHeaderArea');
+            const mainContent = document.getElementById('mainContent');
+            const adminPanel = document.getElementById('adminPanel');
+            const chatModuleArea = document.getElementById('chatModuleArea');
+            
+            mainContent.style.animation = 'none';
+            setTimeout(() => { mainContent.style.animation = 'fadeIn 0.4s ease-out'; }, 5);
+
+            pageImg.style.display = "none";
+            displayArea.innerHTML = "";
+            filterHeaderArea.innerHTML = "";
+            chatModuleArea.style.display = "none";
+
+            if (page !== 'ana-sayfa') {
+                adminPanel.style.display = 'none';
+            } else if (isAdminLoggedIn) {
+                adminPanel.style.display = 'block';
+            }
+
+            if (page !== 'filtre') {
+                document.getElementById('btn-filtre').style.display = "none";
+            }
+
+            if(page === 'ana-sayfa') {
+                loadMainPageData();
+            } else if(page === 'kutuphane') {
+                title.innerHTML = "📚 Kütüphane";
+                desc.innerHTML = "Konu başlıklarına tıklayarak detayları animasyonlu olarak görebilirsiniz:";
+                window.loadItems('kutuphane');
+            } else if(page === 'testler') {
+                title.innerHTML = "📝 İnteraktif Testler";
+                desc.innerHTML = "Soruları çözün, doğru şıkları bulun ve puanları toplayın!";
+                window.loadItems('testler');
+            } else if(page === 'sohbet') {
+                title.innerHTML = "💬 Canlı Topluluk Sohbeti";
+                desc.innerHTML = "Kayıtlı tüm kullanıcılar ile gerçek zamanlı güvenli chat odası.";
+                chatModuleArea.style.display = "block";
+                window.loadChatMessages();
+            } else if(page === 'filtre') {
+                document.getElementById('btn-filtre').style.display = "block";
+                title.innerHTML = `🔍 Promia Filtresi: "${activePromia}"`;
+                desc.innerHTML = `İçinde <b>${activePromia}</b> etiketi geçen tüm kütüphane ve test ögeleri listeleniyor:`;
+                
+                filterHeaderArea.innerHTML = `<button class="clear-filter-btn" onclick="showPage('ana-sayfa')">❌ Filtreyi Temizle (Ana Sayfaya Dön)</button>`;
+                runPromiaFilter(activePromia);
+            }
+        }
+
+        window.filterByPromia = function(promiaName) {
+            window.showPage('filtre', promiaName);
+        }
+
+        function runPromiaFilter(targetPromia) {
+            const displayArea = document.getElementById('displayArea');
+            displayArea.innerHTML = "";
+            let matchCount = 0;
+
+            ['kutuphane', 'testler'].forEach((cat) => {
+                const currentCatData = globalItemsData[cat];
+                Object.keys(currentCatData).forEach((key) => {
+                    const item = currentCatData[key];
+                    if(item.promias && Array.isArray(item.promias) && item.promias.includes(targetPromia)) {
+                        matchCount++;
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.id = "filter-card-" + key;
+
+                        const delBtnStyle = isAdminLoggedIn ? "display: flex;" : "display: none;";
+
+                        let promiaHtml = '<div class="card-promias">';
+                        item.promias.forEach(p => { promiaHtml += `<div class="promia-badge" onclick="filterByPromia('${p}')">${p}</div>`; });
+                        promiaHtml += '</div>';
+
+                        const sourceLabel = cat === 'kutuphane' ? "📚 Kütüphane Ögesi" : "📝 Test Sorusu";
+                        const itemTextHtml = item.text ? `<p class="${item.textStyle || 'color-white'}" style="font-size:14px; margin-bottom:12px;">${item.text}</p>` : '';
+
+                        if(cat === 'kutuphane') {
+                            card.innerHTML = `
+                                ${promiaHtml}
+                                <button class="delete-btn" style="${delBtnStyle}" onclick="event.stopPropagation(); deleteItem('kutuphane', '${key}')">X</button>
+                                <div class="source-badge">${sourceLabel}</div>
+                                <div class="library-header" onclick="document.getElementById('filter-card-${key}').classList.toggle('open')">
+                                    <h4 class="${item.titleStyle || 'color-yellow bold'}">${item.name}</h4>
+                                </div>
+                                <div class="library-body">
+                                    <img src="${item.url}" onerror="this.src='https://via.placeholder.com/250x140?text=Gorsel+Yok'">
+                                    ${item.text ? `<p class="${item.textStyle || 'color-white'}">${item.text}</p>` : ''}
+                                </div>
+                            `;
+                        } else if(cat === 'testler') {
+                            card.innerHTML = `
+                                ${promiaHtml}
+                                <button class="delete-btn" style="${delBtnStyle}" onclick="deleteItem('testler', '${key}')">X</button>
+                                <div class="source-badge">${sourceLabel}</div>
+                                <img src="${item.url}" onerror="this.src='https://via.placeholder.com/250x140?text=Soru+Gorseli'">
+                                <h4 class="${item.titleStyle || 'color-white bold'}">${item.name}</h4>
+                                ${itemTextHtml}
+                                <div class="quiz-options">
+                                    <button class="option-btn" onclick="checkAnswer(this, 'A', '${item.correctOpt}')">A) ${item.optA}</button>
+                                    <button class="option-btn" onclick="checkAnswer(this, 'B', '${item.correctOpt}')">B) ${item.optB}</button>
+                                    <button class="option-btn" onclick="checkAnswer(this, 'C', '${item.correctOpt}')">C) ${item.optC}</button>
+                                </div>
+                            `;
+                        }
+                        displayArea.appendChild(card);
+                    }
+                });
+            });
+            if(matchCount === 0) displayArea.innerHTML = `<p style='color:#ccc;'>"${targetPromia}" etiketine ait hiçbir öge bulunamadı.</p>`;
+        }
+
+        window.openAdminModal = function() {
+            showPage('ana-sayfa');
+            document.getElementById('adminModal').style.display = 'flex';
+            document.getElementById('adminPasswordInput').focus();
+        }
+        window.closeAdminModal = function() {
+            document.getElementById('adminModal').style.display = 'none';
+            document.getElementById('adminPasswordInput').value = '';
+        }
+        window.verifyAdminPassword = function() {
+            const pwd = document.getElementById('adminPasswordInput').value;
+            if(pwd === "e06c74") {
+                alert("Yönetici Kimliği Doğrulandı! Paneller Aktif.");
+                isAdminLoggedIn = true;
+                
+                localStorage.setItem("ky_admin_logged", "true");
+
+                document.getElementById('adminPanel').style.display = 'block';
+                closeAdminModal();
+                listenToAdminInbox();
+                document.querySelectorAll('.delete-btn').forEach(b => b.style.display = 'flex');
+            } else {
+                alert("Geçersiz Erişim Kodu!");
+            }
+        }
+
+        window.handlePromiaEnter = function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const input = document.getElementById('promiaInput');
+                const val = input.value.trim();
+                if (!val) return;
+                if (currentPromias.length >= 3) {
+                    alert("En fazla 3 adet Promia ekleyebilirsiniz!");
+                    input.value = "";
+                    return;
+                }
+                currentPromias.push(val);
+                input.value = "";
+                renderPromiaPool();
+            }
+        }
+
+        window.removePromia = function(index) {
+            currentPromias.splice(index, 1);
+            renderPromiaPool();
+        }
+
+        function renderPromiaPool() {
+            const pool = document.getElementById('promiaPool');
+            pool.innerHTML = "";
+            currentPromias.forEach((promia, idx) => {
+                const tag = document.createElement('div');
+                tag.className = 'promia-tag';
+                tag.innerHTML = `${promia} <span onclick="removePromia(${idx})">X</span>`;
+                pool.appendChild(tag);
+            });
+        }
+
+        window.toggleAdminQuizFields = function() {
+            const cat = document.getElementById('itemCategory').value;
+            document.getElementById('adminQuizFields').style.display = (cat === 'testler') ? 'block' : 'none';
+        }
+
+        function buildStyleClasses(colorId, boldId, italicId) {
+            let classes = [];
+            classes.push("color-" + document.getElementById(colorId).value);
+            if(document.getElementById(boldId).checked) classes.push("bold");
+            if(document.getElementById(italicId).checked) classes.push("italic");
+            return classes.join(" ");
+        }
+
+        window.addItem = function() {
+            const category = document.getElementById('itemCategory').value;
+            const name = document.getElementById('itemName').value;
+            const text = document.getElementById('itemText').value;
+            const url = document.getElementById('itemUrl').value;
+
+            if(!name || !url) {
+                alert("Lütfen temel alanları (Başlık ve Görsel URL) boş bırakmayın!");
+                return;
+            }
+
+            const titleStyle = buildStyleClasses('titleColor', 'titleBold', 'titleItalic');
+            const textStyle = buildStyleClasses('textColor', 'textBold', 'textItalic');
+
+            let itemPayload = { name, text, url, titleStyle, textStyle, promias: currentPromias };
+
+            if(category === 'testler') {
+                const optA = document.getElementById('optA').value;
+                const optB = document.getElementById('optB').value;
+                const optC = document.getElementById('optC').value;
+                const correctOpt = document.getElementById('correctOpt').value;
+
+                if(!optA || !optB || !optC) {
+                    alert("Test soruları için tüm şıklar doldurulmalıdır!");
+                    return;
+                }
+                itemPayload.optA = optA;
+                itemPayload.optB = optB;
+                itemPayload.optC = optC;
+                itemPayload.correctOpt = correctOpt;
+            }
+
+            const categoryRef = ref(db, 'ogeler/' + category);
+            push(categoryRef, itemPayload).then(() => {
+                alert("Veri paketi başarıyla senkronize edildi! 🎉");
+                document.getElementById('itemName').value = "";
+                document.getElementById('itemText').value = "";
+                document.getElementById('itemUrl').value = "";
+                currentPromias = [];
+                renderPromiaPool();
+                if(category === 'testler') {
+                    document.getElementById('optA').value = "";
+                    document.getElementById('optB').value = "";
+                    document.getElementById('optC').value = "";
+                }
+            });
+        }
+
+        window.deleteItem = function(category, key) {
+            if(confirm("Bu içeriği kalıcı olarak silmek istediğinize emin misiniz?")) {
+                const itemRef = ref(db, `ogeler/${category}/${key}`);
+                remove(itemRef).then(() => { alert("İçerik buluttan temizlendi."); });
+            }
+        }
+
+        window.loadItems = function(category) {
+            const displayArea = document.getElementById('displayArea');
+            displayArea.innerHTML = "<p style='color:#8a2be2;'>Veri kanalları dinleniyor...</p>";
+            const categoryRef = ref(db, 'ogeler/' + category);
+
+            onValue(categoryRef, (snapshot) => {
+                if(currentTab !== category) return;
+                displayArea.innerHTML = "";
+
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach((key) => {
+                        const item = data[key];
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.id = "card-" + key;
+
+                        const delBtnStyle = isAdminLoggedIn ? "display: flex;" : "display: none;";
+
+                        let promiaHtml = '<div class="card-promias">';
+                        if (item.promias && Array.isArray(item.promias)) {
+                            item.promias.forEach(p => { promiaHtml += `<div class="promia-badge" onclick="filterByPromia('${p}')">${p}</div>`; });
+                        }
+                        promiaHtml += '</div>';
+
+                        const itemTextHtml = item.text ? `<p class="${item.textStyle || 'color-white'}" style="font-size:14px; margin-bottom:12px;">${item.text}</p>` : '';
+
+                        if(category === 'kutuphane') {
+                            card.innerHTML = `
+                                ${promiaHtml}
+                                <button class="delete-btn" style="${delBtnStyle}" onclick="event.stopPropagation(); deleteItem('kutuphane', '${key}')">X</button>
+                                <div class="library-header" onclick="document.getElementById('card-${key}').classList.toggle('open')">
+                                    <h4 class="${item.titleStyle || 'color-yellow bold'}">${item.name}</h4>
+                                </div>
+                                <div class="library-body">
+                                    <img src="${item.url}" onerror="this.src='https://via.placeholder.com/250x140?text=Gorsel+Yok'">
+                                    ${item.text ? `<p class="${item.textStyle || 'color-white'}">${item.text}</p>` : ''}
+                                </div>
+                            `;
+                        } else if(category === 'testler') {
+                            card.innerHTML = `
+                                ${promiaHtml}
+                                <button class="delete-btn" style="${delBtnStyle}" onclick="deleteItem('testler', '${key}')">X</button>
+                                <img src="${item.url}" onerror="this.src='https://via.placeholder.com/250x140?text=Soru+Gorseli'">
+                                <h4 class="${item.titleStyle || 'color-white bold'}">${item.name}</h4>
+                                ${itemTextHtml}
+                                <div class="quiz-options">
+                                    <button class="option-btn" onclick="checkAnswer(this, 'A', '${item.correctOpt}')">A) ${item.optA}</button>
+                                    <button class="option-btn" onclick="checkAnswer(this, 'B', '${item.correctOpt}')">B) ${item.optB}</button>
+                                    <button class="option-btn" onclick="checkAnswer(this, 'C', '${item.correctOpt}')">C) ${item.optC}</button>
+                                </div>
+                            `;
+                        }
+                        displayArea.appendChild(card);
+                    });
+                } else {
+                    displayArea.innerHTML = "<p style='color:#666;'>Bu katmanda henüz veri kaydı yok.</p>";
+                }
+            });
+        }
+
+        window.checkAnswer = function(btnElement, selectedOpt, correctOpt) {
+            if(selectedOpt === correctOpt) {
+                btnElement.style.background = "#2ecc71";
+                btnElement.style.borderColor = "#2ecc71";
+                btnElement.innerHTML += "  ✓ (DOĞRU BİLDİN!)";
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#bc13fe', '#8a2be2', '#2ecc71', '#f1c40f'] });
+            } else {
+                btnElement.style.background = "#e74c3c";
+                btnElement.style.borderColor = "#e74c3c";
+                btnElement.innerHTML += "  ✗ (Yanlış Cevap)";
+            }
+            btnElement.parentElement.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+        }
+
+        function loadMainPageData() {
+            const title = document.getElementById('page-title');
+            const desc = document.getElementById('page-desc');
+            const pageImg = document.getElementById('page-img');
+            
+            onValue(ref(db, 'anasayfa_ayarlari'), (snapshot) => {
+                if(currentTab !== 'ana-sayfa') return;
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    title.innerText = data.title || "KarışıkYazıyoruzzz";
+                    desc.innerText = data.desc || "Sistem yüklemesi başarılı.";
+                    if(data.imgUrl) { pageImg.src = data.imgUrl; pageImg.style.display = "block"; } else { pageImg.style.display = "none"; }
+                } else {
+                    title.innerText = "KarışıkYazıyoruzzz";
+                    desc.innerText = "Portalımıza hoş geldiniz! Menüyü kullanarak içerikleri keşfedebilirsiniz.";
+                    pageImg.style.display = "none";
+                }
+            });
+        }
+
+        window.updateMainPage = function() {
+            const mTitle = document.getElementById('mainTitle').value;
+            const mDesc = document.getElementById('mainDesc').value;
+            const mImgUrl = document.getElementById('mainImgUrl').value;
+            if(!mTitle || !mDesc) return alert("Başlık ve açıklama zorunludur.");
+            set(ref(db, 'anasayfa_ayarlari'), { title: mTitle, desc: mDesc, imgUrl: mImgUrl }).then(() => { alert("Ana sayfa veri katmanı güncellendi! 🏠"); });
+        }
+
+        checkSavedSession();
+        loadMainPageData();
+    </script>
+</body>
+</html>
